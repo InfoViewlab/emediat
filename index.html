@@ -10,206 +10,370 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
-  --gray:#6E6E6E;--gray-dark:#4A4A4A;--gray-light:#8A8A8A;
+  --gray:#6E6E6E;--gray2:#5A5A5A;--gray3:#7E7E7E;
   --beige:#E6DFD4;--beige2:#EDE7DC;--cream:#F5F0E8;
-  --dark:#1A1A1A;--white:#FFFFFF;--red:#D43B2A;
-  --pad:clamp(20px,5vw,64px);--radius:16px;
+  --dark:#1A1A1A;--white:#FFFFFF;--red:#D43B2A;--red2:#E84B3A;
+  --pad:clamp(20px,5vw,64px);--radius:4px;
 }
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{background:var(--gray);color:var(--white);font-family:'Inter',sans-serif;overflow-x:hidden;min-width:320px}
 img{max-width:100%;display:block}
 a{text-decoration:none}
-.display{font-family:'Playfair Display',serif;font-weight:400;letter-spacing:-.01em}
-.display em{font-style:italic;color:rgba(255,255,255,.45)}
-.display-dark{font-family:'Playfair Display',serif;font-weight:400;letter-spacing:-.01em}
-.display-dark em{font-style:italic;color:rgba(26,26,26,.4)}
-.label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500}
-.body-text{font-size:clamp(14px,1.8vw,16px);line-height:1.8;font-weight:300;color:rgba(255,255,255,.7)}
-.body-dark{font-size:clamp(14px,1.8vw,16px);line-height:1.8;font-weight:300;color:rgba(26,26,26,.65)}
-.btn-fill{display:inline-flex;align-items:center;gap:8px;background:var(--dark);color:var(--white);padding:14px 28px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;transition:background .2s;min-height:44px}
-.btn-fill:hover{background:var(--red)}
-.btn-fill-light{background:var(--white);color:var(--dark)}
-.btn-fill-light:hover{background:var(--beige2)}
-.btn-line{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;padding:0 0 3px;border-bottom:1px solid currentColor;transition:opacity .2s;min-height:44px;align-items:flex-end}
-.btn-line:hover{opacity:.55}
+.serif{font-family:'Playfair Display',serif;font-weight:400}
+.serif em{font-style:italic}
 
+/* EDIT MODE */
+[data-edit]{outline:none;transition:background .15s,box-shadow .15s}
+body.edit-on [data-edit]:hover{background:rgba(212,59,42,.1);box-shadow:0 0 0 2px rgba(212,59,42,.3);cursor:text}
+body.edit-on [data-edit]:focus{background:rgba(212,59,42,.15);box-shadow:0 0 0 2px var(--red)}
+.img-upload-area{position:relative;cursor:default}
+body.edit-on .img-upload-area{cursor:pointer}
+.img-upload-hint{display:none;position:absolute;inset:0;background:rgba(212,59,42,.15);align-items:center;justify-content:center;flex-direction:column;gap:6px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--red);pointer-events:none}
+body.edit-on .img-upload-area:hover .img-upload-hint{display:flex}
+.img-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.2)}
+
+/* ADMIN */
+#admin-bar{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--dark);border-top:2px solid var(--red);padding:10px var(--pad);z-index:999}
+#admin-bar.on{display:block}
+.ab-inner{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ab-btn{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:none;padding:8px 16px;cursor:pointer;font-family:'Inter',sans-serif}
+.ab-save{background:var(--red);color:var(--white)}.ab-save:hover{background:var(--red2)}
+.ab-out{background:rgba(255,255,255,.08);color:rgba(255,255,255,.5)}.ab-out:hover{background:rgba(255,255,255,.15)}
+.ab-label{font-size:12px;color:rgba(255,255,255,.4);font-family:'Inter',sans-serif}
+.ab-saved{font-size:12px;color:var(--red);margin-left:auto;opacity:0;transition:opacity .3s;font-family:'Inter',sans-serif}
+.ab-saved.show{opacity:1}
+
+/* LOGIN */
+#login-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:2000;align-items:center;justify-content:center}
+#login-ov.open{display:flex}
+#lbox{background:var(--beige);padding:32px;width:100%;max-width:360px;margin:20px}
+.lb-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--dark);margin-bottom:4px}
+.lb-sub{font-size:12px;color:rgba(26,26,26,.5);margin-bottom:18px}
+.lb-input{width:100%;background:var(--cream);border:1px solid rgba(26,26,26,.2);color:var(--dark);padding:11px 13px;font-family:'Inter',sans-serif;font-size:14px;outline:none;margin-bottom:10px}
+.lb-input:focus{border-color:var(--red)}
+.lb-err{font-size:12px;color:var(--red);margin-bottom:10px;display:none}
+.lb-btn{width:100%;background:var(--dark);color:var(--white);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:none;padding:13px;cursor:pointer;font-family:'Inter',sans-serif}
+.lb-btn:hover{background:var(--red)}
+
+/* COOKIE BANNER */
+#cookie-banner{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--dark);border-top:1px solid rgba(255,255,255,.1);padding:16px var(--pad);z-index:998;flex-wrap:wrap;gap:16px;align-items:center}
+#cookie-banner.show{display:flex}
+.cb-text{font-size:13px;color:rgba(255,255,255,.7);line-height:1.5;flex:1;min-width:240px}
+.cb-text a{color:rgba(255,255,255,.5);text-decoration:underline}
+.cb-text a:hover{color:var(--white)}
+.cb-btns{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.cb-accept{background:var(--red);color:var(--white);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:10px 20px;border:none;cursor:pointer;font-family:'Inter',sans-serif}
+.cb-accept:hover{background:var(--red2)}
+.cb-decline{background:transparent;color:rgba(255,255,255,.4);font-size:12px;font-weight:500;padding:10px 16px;border:1px solid rgba(255,255,255,.15);cursor:pointer;font-family:'Inter',sans-serif;transition:border-color .2s}
+.cb-decline:hover{border-color:rgba(255,255,255,.4);color:rgba(255,255,255,.7)}
+
+/* NAV */
 nav{display:flex;align-items:center;justify-content:space-between;padding:18px var(--pad);background:rgba(110,110,110,.93);border-bottom:0.5px solid rgba(255,255,255,.1);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);gap:16px}
-.nav-logo{color:var(--white);display:flex;align-items:center}
-.nav-links{display:flex;gap:clamp(16px,2.5vw,32px);list-style:none}
-.nav-links a{color:rgba(255,255,255,.65);font-size:13px;font-weight:400;transition:color .2s}
-.nav-links a:hover,.nav-links a.active{color:var(--white)}
-.nav-cta{background:var(--red);color:var(--white);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:9px 20px;transition:background .2s;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
-.nav-cta:hover{background:#E84B3A}
+.nav-logo{color:var(--white);display:flex;align-items:center;cursor:pointer;user-select:none}
+.nav-links{display:flex;gap:clamp(14px,2.5vw,28px);list-style:none}
+.nav-links a{color:rgba(255,255,255,.6);font-size:13px;font-weight:400;transition:color .2s}
+.nav-links a:hover,.nav-links a.act{color:var(--white)}
+.nav-cta{background:var(--red);color:var(--white);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:9px 20px;transition:background .2s;min-height:44px;display:inline-flex;align-items:center}
+.nav-cta:hover{background:var(--red2)}
 .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:6px;min-width:44px;min-height:44px;align-items:center;justify-content:center}
 .hamburger span{display:block;width:22px;height:1.5px;background:var(--white)}
-.mob-menu{display:none;position:fixed;inset:0;background:var(--gray);z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:2rem;padding:40px}
+.mob-menu{display:none;position:fixed;inset:0;background:var(--gray);z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:1.8rem;padding:40px}
 .mob-menu.open{display:flex}
-.mob-menu a{color:var(--white);font-family:'Playfair Display',serif;font-size:clamp(22px,5.5vw,30px);transition:color .2s}
+.mob-menu a{color:var(--white);font-family:'Playfair Display',serif;font-size:clamp(22px,5vw,30px);transition:color .2s}
 .mob-menu a:hover{color:var(--red)}
 .mob-close{position:absolute;top:22px;right:var(--pad);background:none;border:none;color:var(--white);font-size:26px;cursor:pointer;padding:8px}
 
-.section-gray{background:var(--gray);color:var(--white)}
-.section-beige{background:var(--beige);color:var(--dark)}
-.section-cream{background:var(--cream);color:var(--dark)}
+.section-g{background:var(--gray);color:var(--white)}
+.section-b{background:var(--beige);color:var(--dark)}
+.section-c{background:var(--cream);color:var(--dark)}
 
-.page-hero{padding:clamp(56px,9vw,100px) var(--pad) clamp(40px,6vw,64px)}
-.page-hero-label{margin-bottom:20px}
-.page-hero-title{font-size:clamp(36px,6vw,72px);line-height:1.0;margin-bottom:24px}
-.page-hero-sub{max-width:580px}
-
-footer{background:var(--beige);padding:clamp(36px,5vw,52px) var(--pad) clamp(24px,3vw,32px)}
-.footer-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:clamp(24px,4vw,48px);margin-bottom:clamp(28px,4vw,40px)}
-.footer-col-title{font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:rgba(26,26,26,.4);margin-bottom:16px}
-.footer-links-list{display:flex;flex-direction:column;gap:10px}
-.footer-links-list a{font-size:14px;color:rgba(26,26,26,.65);transition:color .2s}
-.footer-links-list a:hover{color:var(--dark)}
-.footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-top:20px;border-top:0.5px solid rgba(26,26,26,.15)}
-.footer-bottom span,.footer-bottom a{font-size:12px;color:rgba(26,26,26,.4)}
-.footer-bottom a:hover{color:var(--dark)}
-.footer-logo{color:var(--dark);display:flex;align-items:center}
+footer{background:var(--beige);padding:clamp(32px,5vw,48px) var(--pad) clamp(20px,3vw,28px)}
+.ft{display:grid;grid-template-columns:1fr 1fr 1fr;gap:clamp(20px,4vw,48px);margin-bottom:clamp(24px,4vw,36px)}
+.ft-ttl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:rgba(26,26,26,.4);margin-bottom:14px}
+.ft-links{display:flex;flex-direction:column;gap:9px}
+.ft-links a{font-size:14px;color:rgba(26,26,26,.65);transition:color .2s}
+.ft-links a:hover{color:var(--dark)}
+.ft-bottom{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-top:18px;border-top:0.5px solid rgba(26,26,26,.15)}
+.ft-bottom span,.ft-bottom a{font-size:12px;color:rgba(26,26,26,.35)}
+.ft-bottom a:hover{color:var(--dark)}
 
 @media(max-width:768px){
   .nav-links,.nav-cta{display:none}
   .hamburger{display:flex}
-  .footer-top{grid-template-columns:1fr}
-  .footer-bottom{justify-content:center;text-align:center}
+  .ft{grid-template-columns:1fr}
+  .ft-bottom{justify-content:center;text-align:center}
 }
 @media(min-width:1440px){:root{--pad:80px}}
 
-.hero{display:grid;grid-template-columns:1fr 1fr;min-height:clamp(500px,82vh,820px);align-items:end;padding:clamp(48px,8vw,88px) var(--pad);gap:clamp(24px,4vw,56px);background:var(--gray)}
-.hero-text{display:flex;flex-direction:column;justify-content:flex-end;gap:24px}
-.hero-img{border-radius:var(--radius);overflow:hidden;align-self:stretch;min-height:280px;background:var(--gray-dark);display:flex;align-items:center;justify-content:center}
-.hero-img-inner{font-family:'Playfair Display',serif;font-size:clamp(60px,12vw,120px);color:rgba(255,255,255,.07);letter-spacing:.04em;font-style:italic;user-select:none}
-.stat-band{display:flex;gap:clamp(24px,4vw,56px);padding:clamp(24px,4vw,36px) var(--pad);background:var(--red);flex-wrap:wrap}
-.stat-num{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,42px);color:var(--white);margin-bottom:3px}
-.stat-lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:500}
-.preview{padding:clamp(56px,8vw,88px) var(--pad);display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,64px);background:var(--beige)}
-.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.5vw,24px);margin-top:clamp(32px,4vw,44px)}
-.card{background:var(--cream);padding:clamp(20px,3vw,28px);border-radius:4px}
-.card-icon{font-size:22px;margin-bottom:12px}
-.card-title{font-family:'Playfair Display',serif;font-size:clamp(16px,2vw,20px);margin-bottom:8px}
-.card-desc{font-size:13px;color:rgba(26,26,26,.6);line-height:1.65;font-weight:300}
-.roles{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.role{font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;background:var(--beige);color:rgba(26,26,26,.55)}
-@media(max-width:900px){.hero{grid-template-columns:1fr}.hero-img{display:none}.preview{grid-template-columns:1fr}}
-@media(max-width:600px){.card-grid{grid-template-columns:1fr}.stat-band{gap:20px}}
+.hero{display:grid;grid-template-columns:1fr 1fr;min-height:clamp(480px,80vh,820px);align-items:end;padding:clamp(48px,8vw,88px) var(--pad);gap:clamp(24px,4vw,56px)}
+.hero-img-col{align-self:stretch;min-height:300px;border-radius:var(--radius);overflow:hidden;position:relative}
+.hero-img-col .img-upload-hint{border-radius:var(--radius)}
+.red-band{display:flex;gap:clamp(20px,4vw,56px);padding:clamp(18px,3vw,26px) var(--pad);background:var(--red);flex-wrap:wrap}
+.rstat-n{font-family:'Playfair Display',serif;font-size:clamp(26px,3.5vw,38px);color:var(--white);margin-bottom:2px}
+.rstat-l{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:500}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,64px);align-items:start;padding:clamp(48px,7vw,80px) var(--pad)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.hero-img-col{display:none}}
+@media(max-width:640px){.two-col{grid-template-columns:1fr}.red-band{gap:20px}}
 </style>
 </head>
 <body>
+<div id="cookie-banner">
+  <p class="cb-text">Wir verwenden technisch notwendige Cookies. Weitere Informationen in unserer <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+  <div class="cb-btns">
+    <button class="cb-decline" onclick="cookieChoice(false)">Nur notwendige</button>
+    <button class="cb-accept" onclick="cookieChoice(true)">Akzeptieren</button>
+  </div>
+</div>
+<input type="file" id="__img_file" accept="image/*" style="display:none">
+<div id="login-ov">
+  <div id="lbox">
+    <div class="lb-title">Admin-Bereich</div>
+    <div class="lb-sub">Passwort eingeben</div>
+    <input type="password" class="lb-input" id="pw-in" placeholder="Passwort..." onkeydown="if(event.key==='Enter')checkPw()">
+    <div class="lb-err" id="pw-err">Falsches Passwort.</div>
+    <button class="lb-btn" onclick="checkPw()">Einloggen</button>
+  </div>
+</div>
+<div id="admin-bar">
+  <div class="ab-inner">
+    <span class="ab-label">&#x270F; Klick auf Text oder Bild zum Bearbeiten</span>
+    <button class="ab-btn ab-save" onclick="saveAll()">&#x1F4BE; Speichern</button>
+    <button class="ab-btn ab-out" onclick="doLogout()">Ausloggen</button>
+    <span class="ab-saved" id="ab-saved"></span>
+  </div>
+</div>
 <div class="mob-menu" id="mobMenu">
-  <button class="mob-close" onclick="closeMob()">&#x2715;</button>
-  <a href="index.html" onclick="closeMob()">Unternehmen</a><a href="leistungen.html" onclick="closeMob()">Leistungen</a><a href="management.html" onclick="closeMob()">Management</a><a href="viewlab-buchen.html" onclick="closeMob()">Webdesign buchen</a><a href="kontakt.html" onclick="closeMob()">Kontakt</a>
+  <button class="mob-close" onclick="closeMob()">&#x2715;</button><a href="index.html" onclick="closeMob()">Unternehmen</a><a href="leistungen.html" onclick="closeMob()">Leistungen</a><a href="management.html" onclick="closeMob()">Management</a><a href="webdesign.html" onclick="closeMob()">Webdesign</a><a href="kontakt.html" onclick="closeMob()">Kontakt</a>
 </div>
 <nav>
-  <a href="index.html" class="nav-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 44" height="36" aria-label="e.media.t Logo">
+  <span class="nav-logo" id="nav-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 44" height="34" aria-label="e.media.t">
   <rect x="0" y="2" width="5" height="40" rx="2" fill="#D43B2A"/>
   <rect x="0" y="2" width="32" height="7" rx="2" fill="#D43B2A"/>
   <rect x="0" y="19" width="24" height="7" rx="2" fill="#D43B2A" opacity=".55"/>
   <rect x="0" y="36" width="32" height="7" rx="2" fill="#D43B2A"/>
-  <text x="40" y="35" font-family="system-ui,-apple-system,sans-serif" font-size="26" font-weight="500" fill="currentColor" letter-spacing="-0.3">e.media.t</text>
-</svg></a>
-  <ul class="nav-links"><li><a href="index.html" class="active">Unternehmen</a></li><li><a href="leistungen.html" >Leistungen</a></li><li><a href="management.html" >Management</a></li><li><a href="viewlab-buchen.html" >Webdesign buchen</a></li><li><a href="kontakt.html" >Kontakt</a></li></ul>
+  <text x="40" y="35" font-family="system-ui,-apple-system,sans-serif" font-size="26" font-weight="500" fill="#F2F0EB" letter-spacing="-0.3">e.media.t</text>
+</svg></span>
+  <ul class="nav-links"><li><a href="index.html" class="act">Unternehmen</a></li><li><a href="leistungen.html" >Leistungen</a></li><li><a href="management.html" >Management</a></li><li><a href="webdesign.html" >Webdesign</a></li><li><a href="kontakt.html" >Kontakt</a></li></ul>
   <a href="kontakt.html" class="nav-cta">Kontakt</a>
   <button class="hamburger" onclick="openMob()"><span></span><span></span><span></span></button>
 </nav>
 
-<div class="hero section-gray">
-  <div class="hero-text">
+<div class="hero section-g">
+  <div style="display:flex;flex-direction:column;gap:22px;justify-content:flex-end">
     <div>
-      <span class="label" style="color:rgba(255,255,255,.45);display:block;margin-bottom:18px">Idee &middot; Entwicklung &middot; Management</span>
-      <h1 class="display" style="font-size:clamp(38px,6vw,76px);color:var(--white)">Aus Ideen<br>werden <em>Projekte.</em><br>Aus Projekten<br>werden Unternehmen.</h1>
+      <p style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:16px">Idee &middot; Entwicklung &middot; Management</p>
+      <h1 class="serif" style="font-size:clamp(36px,5.5vw,72px);color:var(--white);line-height:1.05" data-edit data-k="idx_h1">Aus Ideen werden Projekte.<br><em>Aus Projekten werden Unternehmen.</em></h1>
     </div>
-    <p class="body-text" style="max-width:500px">e.media.t begleitet Unternehmer und Unternehmen vom kreativen Prozess der Ideenfindung über Prototypen-Entwicklung und Businessplanung bis zum Management auf Zeit. Als Auftragnehmer, Partner oder Investor.</p>
-    <div style="display:flex;gap:14px;flex-wrap:wrap">
-      <a href="leistungen.html" class="btn-fill btn-fill-light">Leistungen &#x2192;</a>
-      <a href="kontakt.html" class="btn-line" style="color:rgba(255,255,255,.7)">Gespräch anfragen</a>
+    <p style="font-size:clamp(14px,1.8vw,16px);color:rgba(255,255,255,.6);line-height:1.75;font-weight:300;max-width:480px" data-edit data-k="idx_sub">e.media.t begleitet Unternehmer vom kreativen Prozess der Ideenfindung über Prototypen-Entwicklung und Businessplanung bis zum Management auf Zeit. Als Auftragnehmer, Partner oder Investor.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a href="leistungen.html" style="background:var(--white);color:var(--dark);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:13px 26px;display:inline-flex;align-items:center;gap:8px;min-height:44px;transition:background .2s">Leistungen &#x2192;</a>
+      <a href="kontakt.html" style="border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.7);font-size:12px;font-weight:500;padding:13px 26px;display:inline-flex;align-items:center;min-height:44px;transition:all .2s">Gespräch anfragen</a>
     </div>
   </div>
-  <div class="hero-img"><div class="hero-img-inner">emt</div></div>
+  <div class="hero-img-col img-upload-area" data-img="hero_img">
+    <div class="img-placeholder" style="height:100%">Foto hochladen</div>
+    <div class="img-upload-hint">&#x1F4F7; Bild hochladen</div>
+  </div>
 </div>
 
-<div class="stat-band">
-  <div><div class="stat-num">30+</div><div class="stat-lbl">Jahre Managementerfahrung</div></div>
-  <div><div class="stat-num">3</div><div class="stat-lbl">Rollen: Partner, Auftragnehmer, Investor</div></div>
-  <div><div class="stat-num">360°</div><div class="stat-lbl">Begleitung von Idee bis Markt</div></div>
+<div class="red-band">
+  <div><div class="rstat-n" data-edit data-k="stat1n">30+</div><div class="rstat-l">Jahre Erfahrung</div></div>
+  <div><div class="rstat-n" data-edit data-k="stat2n">3</div><div class="rstat-l">Rollen im Projekt</div></div>
+  <div><div class="rstat-n" data-edit data-k="stat3n">360°</div><div class="rstat-l">Von Idee bis Markt</div></div>
 </div>
 
-<div class="preview section-beige">
+<div class="two-col section-b">
   <div>
-    <span class="label" style="color:rgba(26,26,26,.4);display:block;margin-bottom:14px">Was wir tun</span>
-    <h2 class="display-dark" style="font-size:clamp(26px,3.8vw,46px)">Digitalgeschäft mit<br><em>agilen Methoden.</em></h2>
-    <p class="body-dark" style="margin-top:18px">Von der ersten Skizze bis zur skalierbaren Plattform – mit Praxisnähe, Expertise und echter Leidenschaft für das Projekt und den Unternehmer dahinter.</p>
-    <div style="margin-top:28px"><a href="leistungen.html" class="btn-fill">Alle Leistungen &#x2192;</a></div>
+    <p style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(26,26,26,.4);margin-bottom:14px">Was wir tun</p>
+    <h2 class="serif" style="font-size:clamp(26px,3.8vw,46px);color:var(--dark);margin-bottom:18px" data-edit data-k="idx_l_h">Digitalgeschäft mit<br><em>agilen Methoden.</em></h2>
+    <p style="font-size:clamp(14px,1.8vw,16px);color:rgba(26,26,26,.6);line-height:1.75;font-weight:300" data-edit data-k="idx_l_p">Von der ersten Idee bis zur skalierbaren Plattform – wir begleiten Unternehmer mit Praxisnähe, echter Expertise und Leidenschaft für das Projekt.</p>
+    <a href="leistungen.html" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dark);border-bottom:1px solid var(--dark);padding-bottom:2px;margin-top:24px;transition:opacity .2s">Alle Leistungen &#x2192;</a>
   </div>
-  <div class="card-grid">
-    <div class="card"><div class="card-icon">&#x1F4A1;</div><div class="card-title">Geschäftsmodell & Produktdesign</div><p class="card-desc">Von der Idee zum validierten Konzept mit klarem Marktpotenzial.</p></div>
-    <div class="card"><div class="card-icon">&#x26A1;</div><div class="card-title">Rapid Prototyping</div><p class="card-desc">MVPs schnell bauen, testen, iterieren – bevor große Investitionen fließen.</p></div>
-    <div class="card"><div class="card-icon">&#x1F527;</div><div class="card-title">Plattform-Entwicklung</div><p class="card-desc">Skalierbare Systeme inhouse und mit Partnern.</p></div>
-    <div class="card"><div class="card-icon">&#x1F4CA;</div><div class="card-title">Management auf Zeit</div><p class="card-desc">Strategie, Technik, Finance und Marketing in Start- und Projektphasen.</p></div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div style="background:var(--cream);padding:clamp(20px,3vw,28px)">
+      <div style="font-family:'Playfair Display',serif;font-size:clamp(17px,2vw,20px);color:var(--dark);margin-bottom:8px" data-edit data-k="card1t">Geschäftsmodell & Produkt</div>
+      <p style="font-size:13px;color:rgba(26,26,26,.55);line-height:1.65;font-weight:300" data-edit data-k="card1d">Von der Idee bis zum validierten Konzept mit klarem Marktpotenzial.</p>
+    </div>
+    <div style="background:var(--cream);padding:clamp(20px,3vw,28px)">
+      <div style="font-family:'Playfair Display',serif;font-size:clamp(17px,2vw,20px);color:var(--dark);margin-bottom:8px" data-edit data-k="card2t">Plattform-Entwicklung</div>
+      <p style="font-size:13px;color:rgba(26,26,26,.55);line-height:1.65;font-weight:300" data-edit data-k="card2d">Skalierbare Systeme inhouse und mit unseren Partnern.</p>
+    </div>
+    <div style="background:var(--cream);padding:clamp(20px,3vw,28px)">
+      <div style="font-family:'Playfair Display',serif;font-size:clamp(17px,2vw,20px);color:var(--dark);margin-bottom:8px" data-edit data-k="card3t">Management auf Zeit</div>
+      <p style="font-size:13px;color:rgba(26,26,26,.55);line-height:1.65;font-weight:300" data-edit data-k="card3d">Strategie, Technik, Finance und Marketing in Start- und Projektphasen.</p>
+    </div>
   </div>
 </div>
 
-<div style="padding:clamp(48px,7vw,80px) var(--pad);background:var(--gray);display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,64px);align-items:center">
+<div class="two-col section-g" style="border-top:0.5px solid rgba(255,255,255,.08);align-items:center">
   <div>
-    <span class="label" style="color:rgba(255,255,255,.4);display:block;margin-bottom:14px">Partner-Leistung</span>
-    <h2 class="display" style="font-size:clamp(24px,3.5vw,40px);color:var(--white)">Webseiten für Ihren<br><em>Betrieb – in 3 Tagen.</em></h2>
-    <p class="body-text" style="margin:16px 0 24px">In Kooperation mit Viewlab bieten wir professionelle Webseiten für lokale Unternehmen an – mit eigenem Bearbeitungssystem und Google Business Einrichtung.</p>
-    <a href="viewlab-buchen.html" class="btn-fill">Mehr erfahren &#x2192;</a>
+    <p style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:14px">Webdesign</p>
+    <h2 class="serif" style="font-size:clamp(24px,3.5vw,42px);color:var(--white);margin-bottom:18px" data-edit data-k="wd_h">Professionelle Webseiten für<br><em>lokale Unternehmen.</em></h2>
+    <p style="font-size:clamp(14px,1.8vw,16px);color:rgba(255,255,255,.55);line-height:1.75;font-weight:300;margin-bottom:24px" data-edit data-k="wd_p">Individuelle Webseiten für Bars, Restaurants und lokale Betriebe – mit eigenem Bearbeitungssystem, Google Business Einrichtung und ohne laufende Abokosten.</p>
+    <a href="webdesign.html" style="background:var(--red);color:var(--white);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:13px 26px;display:inline-flex;align-items:center;gap:8px;min-height:44px;transition:background .2s">Mehr erfahren &#x2192;</a>
   </div>
-  <div style="background:rgba(255,255,255,.06);border:0.5px solid rgba(255,255,255,.1);padding:clamp(24px,3.5vw,36px);display:flex;flex-direction:column;gap:12px">
-    <div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:600;margin-bottom:4px">Viewlab &times; e.media.t</div>
-    <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:rgba(255,255,255,.75)"><span style="color:var(--red)">&#x2192;</span>Individuelle Webseiten ab 500 €</div>
-    <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:rgba(255,255,255,.75)"><span style="color:var(--red)">&#x2192;</span>Google Business kostenlos einrichten</div>
-    <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:rgba(255,255,255,.75)"><span style="color:var(--red)">&#x2192;</span>Fertig in 1–3 Tagen</div>
-    <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:rgba(255,255,255,.75)"><span style="color:var(--red)">&#x2192;</span>Mobilfreundlich auf allen Geräten</div>
+  <div style="display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.05);border:0.5px solid rgba(255,255,255,.1);padding:clamp(22px,3.5vw,32px)">
+    <p style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:600;margin-bottom:6px">Was dazu gehört</p>
+    <div style="font-size:14px;color:rgba(255,255,255,.7);display:flex;gap:10px"><span style="color:var(--red)">&#x2192;</span><span data-edit data-k="wd_f1">Individuelles Design – keine Vorlagen</span></div>
+    <div style="font-size:14px;color:rgba(255,255,255,.7);display:flex;gap:10px"><span style="color:var(--red)">&#x2192;</span><span data-edit data-k="wd_f2">Bearbeitungssystem zum selbst ändern</span></div>
+    <div style="font-size:14px;color:rgba(255,255,255,.7);display:flex;gap:10px"><span style="color:var(--red)">&#x2192;</span><span data-edit data-k="wd_f3">Google Business kostenlos einrichten</span></div>
+    <div style="font-size:14px;color:rgba(255,255,255,.7);display:flex;gap:10px"><span style="color:var(--red)">&#x2192;</span><span data-edit data-k="wd_f4">Domain + Hosting erstes Jahr inklusive</span></div>
   </div>
 </div>
 
-<footer class="section-beige">
-  <div class="footer-top">
+<footer class="section-b">
+  <div class="ft">
     <div>
-      <div class="footer-col-title">Navigation</div>
-      <div class="footer-links-list">
+      <div class="ft-ttl">Navigation</div>
+      <div class="ft-links">
         <a href="index.html">Unternehmen</a>
         <a href="leistungen.html">Leistungen</a>
         <a href="management.html">Management</a>
-        <a href="viewlab-buchen.html">Webdesign buchen</a>
+        <a href="webdesign.html">Webdesign</a>
         <a href="kontakt.html">Kontakt</a>
       </div>
     </div>
     <div>
-      <div class="footer-col-title">Kontakt</div>
-      <div class="footer-links-list">
+      <div class="ft-ttl">Kontakt</div>
+      <div class="ft-links">
         <a href="mailto:info@emediat.de">info@emediat.de</a>
         <a href="https://emediat.de" target="_blank">emediat.de</a>
       </div>
     </div>
     <div>
-      <div class="footer-col-title">Rechtliches</div>
-      <div class="footer-links-list">
-        <a href="#">Impressum</a>
-        <a href="#">Datenschutz</a>
+      <div class="ft-ttl">Rechtliches</div>
+      <div class="ft-links">
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+        <a href="agb.html">AGB</a>
       </div>
     </div>
   </div>
-  <div class="footer-bottom">
-    <div class="footer-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 44" height="36" aria-label="e.media.t Logo">
+  <div class="ft-bottom">
+    <span style="color:rgba(26,26,26,.4)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 44" height="34" aria-label="e.media.t">
   <rect x="0" y="2" width="5" height="40" rx="2" fill="#D43B2A"/>
   <rect x="0" y="2" width="32" height="7" rx="2" fill="#D43B2A"/>
-  <rect x="0" y="19" width="24" height="7" rx="2" fill="#D43B2A" opacity=".65"/>
+  <rect x="0" y="19" width="24" height="7" rx="2" fill="#D43B2A" opacity=".55"/>
   <rect x="0" y="36" width="32" height="7" rx="2" fill="#D43B2A"/>
   <text x="40" y="35" font-family="system-ui,-apple-system,sans-serif" font-size="26" font-weight="500" fill="#1A1A1A" letter-spacing="-0.3">e.media.t</text>
-</svg></div>
+</svg></span>
     <span>&#xA9; 2025 e.media.t GmbH</span>
-    <div style="display:flex;gap:16px"><a href="#">Impressum</a><a href="#">Datenschutz</a></div>
+    <div style="display:flex;gap:14px"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div>
   </div>
 </footer>
 <script>
-function openMob(){document.getElementById('mobMenu').classList.add('open');document.body.style.overflow='hidden'}
-function closeMob(){document.getElementById('mobMenu').classList.remove('open');document.body.style.overflow=''}
+var SK='emt_v3';
+function load(){try{return JSON.parse(localStorage.getItem(SK))||{};}catch(e){return{};}}
+function store(d){localStorage.setItem(SK,JSON.stringify(d));}
+function applyData(){
+  var d=load();
+  document.querySelectorAll('[data-edit]').forEach(function(el){
+    var k=el.getAttribute('data-k');
+    if(d[k])el.innerHTML=d[k];
+  });
+  document.querySelectorAll('[data-img]').forEach(function(el){
+    var k=el.getAttribute('data-img');
+    if(d[k]){
+      el.style.backgroundImage='url('+d[k]+')';
+      el.style.backgroundSize='cover';
+      el.style.backgroundPosition='center';
+      var ph=el.querySelector('.img-placeholder');
+      if(ph)ph.style.display='none';
+    }
+  });
+}
+function saveAll(){
+  var d=load();
+  document.querySelectorAll('[data-edit]').forEach(function(el){d[el.getAttribute('data-k')]=el.innerHTML;});
+  store(d);
+  var s=document.getElementById('ab-saved');
+  s.textContent='\u2713 Gespeichert';
+  s.classList.add('show');
+  setTimeout(function(){s.classList.remove('show');},2500);
+}
+var PW='emediat2025';
+function checkPw(){
+  if(document.getElementById('pw-in').value===PW){
+    sessionStorage.setItem('emt_admin','1');
+    document.getElementById('login-ov').classList.remove('open');
+    document.getElementById('pw-err').style.display='none';
+    document.getElementById('pw-in').value='';
+    enableAdmin();
+  } else {
+    document.getElementById('pw-err').style.display='block';
+    document.getElementById('pw-in').value='';
+  }
+}
+function enableAdmin(){
+  document.body.classList.add('edit-on');
+  document.body.style.paddingBottom='60px';
+  document.getElementById('admin-bar').classList.add('on');
+  document.querySelectorAll('[data-edit]').forEach(function(el){el.contentEditable='true';el.spellcheck=true;});
+  document.querySelectorAll('[data-img]').forEach(function(el){
+    el.onclick=function(){
+      var key=this.getAttribute('data-img');
+      document.getElementById('__img_file').setAttribute('data-target',key);
+      document.getElementById('__img_file').click();
+    };
+  });
+}
+function doLogout(){
+  sessionStorage.removeItem('emt_admin');
+  document.body.classList.remove('edit-on');
+  document.body.style.paddingBottom='';
+  document.getElementById('admin-bar').classList.remove('on');
+  document.querySelectorAll('[data-edit]').forEach(function(el){el.contentEditable='false';});
+  document.querySelectorAll('[data-img]').forEach(function(el){el.onclick=null;});
+}
+document.getElementById('__img_file').addEventListener('change',function(){
+  var f=this.files[0];if(!f)return;
+  var key=this.getAttribute('data-target');
+  var r=new FileReader();
+  r.onload=function(e){
+    var d=load();
+    d[key]=e.target.result;
+    store(d);
+    var el=document.querySelector('[data-img="'+key+'"]');
+    if(el){
+      el.style.backgroundImage='url('+e.target.result+')';
+      el.style.backgroundSize='cover';
+      el.style.backgroundPosition='center';
+      var ph=el.querySelector('.img-placeholder');
+      if(ph)ph.style.display='none';
+    }
+  };
+  r.readAsDataURL(f);
+  this.value='';
+});
+var lclicks=0,lct;
+document.getElementById('nav-logo').addEventListener('click',function(){
+  lclicks++;clearTimeout(lct);lct=setTimeout(function(){lclicks=0;},2000);
+  if(lclicks>=5){
+    lclicks=0;
+    var s=sessionStorage.getItem('emt_admin');
+    if(s)enableAdmin();
+    else{document.getElementById('login-ov').classList.add('open');setTimeout(function(){document.getElementById('pw-in').focus();},100);}
+  }
+});
+if(new URLSearchParams(location.search).get('admin')==='1'){
+  var sr=sessionStorage.getItem('emt_admin');
+  if(sr)enableAdmin();
+  else{document.getElementById('login-ov').classList.add('open');setTimeout(function(){document.getElementById('pw-in').focus();},100);}
+}
+function openMob(){document.getElementById('mobMenu').classList.add('open');document.body.style.overflow='hidden';}
+function closeMob(){document.getElementById('mobMenu').classList.remove('open');document.body.style.overflow='';}
 document.querySelectorAll('a[href^="#"]').forEach(function(a){
   a.addEventListener('click',function(e){var t=document.querySelector(this.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'});}});
 });
+function cookieChoice(accepted){
+  localStorage.setItem('emt_cookie',accepted?'1':'0');
+  document.getElementById('cookie-banner').classList.remove('show');
+}
+if(!localStorage.getItem('emt_cookie')){
+  document.getElementById('cookie-banner').classList.add('show');
+}
+applyData();
+if(sessionStorage.getItem('emt_admin'))enableAdmin();
 </script>
 </body>
 </html>
